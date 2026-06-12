@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>eNDa tamweel – Simulateur</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F0186A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="eNDa tamweel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F7F7FA;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: #F0186A;
+    padding: 28px 20px 22px;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 24px rgba(240,24,106,0.18);
+  }
+  .logo-triangles { display: flex; align-items: flex-end; gap: 3px; }
+  .tri-up { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 17px solid #F5B800; }
+  .tri-down { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 17px solid rgba(255,255,255,0.85); }
+  .tri-small-down { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 13px solid #8B1A5A; margin: -5px auto 0; }
+  .logo-text { text-align: center; margin-top: 4px; }
+  .logo-enda { font-family: Georgia, serif; font-size: 28px; font-weight: bold; color: #fff; letter-spacing: 2px; }
+  .logo-tamweel { font-size: 13px; color: #F5B800; letter-spacing: 3px; font-weight: 600; }
+  .subtitle { color: rgba(255,255,255,0.88); font-size: 13px; letter-spacing: 1px; }
+
+  /* STEPPER */
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 16px 20px 0; }
+  .step-dot { height: 10px; border-radius: 6px; background: #DDD; transition: all 0.3s; }
+  .step-dot.active { width: 32px; background: #F0186A; }
+  .step-dot.done { width: 10px; background: #F0186A; }
+  .step-dot.inactive { width: 10px; }
+
+  /* SECTIONS */
+  .section { padding: 18px 16px 8px; }
+  .section-title { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+
+  /* PRODUCT GRID */
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .product-card {
+    background: #fff;
+    color: #222;
+    border-radius: 16px;
+    padding: 14px 10px;
+    cursor: pointer;
+    border: 2px solid #EEE;
+    transition: all 0.18s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    user-select: none;
+  }
+  .product-card.selected {
+    background: #F0186A;
+    color: #fff;
+    border-color: #F0186A;
+    box-shadow: 0 4px 16px rgba(240,24,106,0.18);
+  }
+  .product-name-ar { font-size: 16px; font-weight: 700; direction: rtl; }
+  .product-name-fr { font-size: 11px; color: #999; }
+  .product-card.selected .product-name-fr { color: rgba(255,255,255,0.8); }
+  .fee-badge { font-size: 9px; padding: 2px 8px; border-radius: 20px; font-weight: 700; background: #FFF3CC; color: #7A5000; margin-top: 2px; }
+  .product-card.selected .fee-badge { background: #F5B800; color: #7A1000; }
+
+  /* DESCRIPTION BOX */
+  .desc-box { background: #FFE0EF; border-radius: 12px; padding: 10px 14px; color: #C0105A; font-size: 13px; margin: 4px 16px 8px; }
+
+  /* CTA BUTTON */
+  .cta-btn {
+    width: 100%;
+    padding: 16px;
+    background: #F0186A;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+  }
+  .cta-btn:disabled { background: #EEE; color: #AAA; cursor: not-allowed; }
+  .cta-wrap { padding: 8px 16px 20px; }
+
+  /* BACK BUTTON */
+  .back-btn { background: none; border: none; color: #F0186A; font-weight: 600; font-size: 13px; cursor: pointer; padding: 4px 0; display: flex; align-items: center; gap: 4px; }
+
+  /* INPUT */
+  .input-label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; display: block; }
+  .number-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid #EEE;
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+    outline: none;
+    background: #fff;
+  }
+  .number-input:focus { border-color: #F0186A; }
+  .hint { font-size: 12px; color: #AAA; margin-top: 4px; }
+
+  /* PRODUCT RECAP */
+  .product-recap {
+    background: #F0186A;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .recap-name-ar { color: #fff; font-weight: 800; font-size: 18px; direction: rtl; }
+  .recap-name-fr { color: rgba(255,255,255,0.75); font-size: 12px; }
+  .recap-rate { color: #F5B800; font-weight: 700; font-size: 13px; text-align: right; }
+  .recap-rate-sub { color: rgba(255,255,255,0.7); font-size: 11px; }
+
+  /* DURATION BUTTONS */
+  .duration-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .duration-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 2px solid #EEE;
+    background: #fff;
+    color: #555;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .duration-btn.selected { border-color: #F0186A; background: #FFE0EF; color: #C0105A; }
+
+  /* TOGGLE */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFE0EF;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-track {
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background: #CCC;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .toggle-track.on { background: #F0186A; }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .toggle-track.on .toggle-thumb { left: 23px; }
+  .toggle-label { font-weight: 700; font-size: 14px; color: #C0105A; }
+  .toggle-sub { font-size: 12px; color: #888; }
+  .woman-badge { background: #F5B800; color: #7A1000; border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 700; margin-left: auto; }
+
+  /* RESULT CARD */
+  .result-header { padding: 14px 16px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .result-subtitle { font-size: 12px; color: #AAA; }
+  .result-card {
+    background: #F0186A;
+    border-radius: 24px;
+    padding: 24px 20px;
+    margin: 0 16px;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(240,24,106,0.22);
+  }
+  .result-big { text-align: center; margin-bottom: 20px; }
+  .result-big-label { font-size: 13px; opacity: 0.8; letter-spacing: 1px; }
+  .result-big-value { font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .result-big-sub { font-size: 13px; opacity: 0.75; }
+  .divider { height: 1px; background: rgba(255,255,255,0.2); margin: 14px 0; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+  .result-row-label { font-size: 13px; opacity: 0.85; }
+  .result-row-value { font-size: 14px; font-weight: 700; }
+  .result-row-total .result-row-label { font-weight: 800; font-size: 15px; }
+  .result-row-total .result-row-value { font-size: 17px; }
+  .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .badge { background: rgba(255,255,255,0.18); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 600; }
+  .badge-yellow { background: #F5B800; color: #7A1000; }
+
+  /* BREAKDOWN */
+  .breakdown { margin: 14px 16px 0; background: #fff; border-radius: 18px; padding: 16px; }
+  .breakdown-title { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .bar-track { height: 14px; border-radius: 8px; overflow: hidden; background: #EEE; display: flex; }
+  .bar-capital { background: #F0186A; height: 100%; transition: width 0.5s; }
+  .bar-interest { background: #F5B800; height: 100%; transition: width 0.5s; }
+  .bar-fees { background: #DDD; height: 100%; }
+  .legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* RESET BUTTON */
+  .reset-btn {
+    width: calc(100% - 32px);
+    margin: 12px 16px;
+    padding: 14px;
+    background: #fff;
+    color: #F0186A;
+    border: 2px solid #F0186A;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* FOOTER */
+  .footer { text-align: center; color: #CCC; font-size: 11px; padding: 8px 16px 20px; }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* ACTIVE press feedback */
+  .product-card:active { transform: scale(0.97); }
+  .duration-btn:active { transform: scale(0.97); }
+  .cta-btn:active:not(:disabled) { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo-triangles">
+      <div class="tri-up"></div>
+      <div class="tri-up"></div>
+      <div class="tri-down"></div>
+      <div class="tri-down"></div>
+      <div class="tri-up"></div>
+      <div class="tri-up"></div>
+    </div>
+    <div class="tri-small-down"></div>
+    <div class="logo-text">
+      <div class="logo-enda">eNDa</div>
+      <div class="logo-tamweel">tamweel</div>
+    </div>
+  </div>
+  <div class="subtitle">SIMULATEUR DE PRÊT</div>
+</div>
+
+<!-- STEPPER -->
+<div class="stepper">
+  <div class="step-dot active" id="dot1"></div>
+  <div class="step-dot inactive" id="dot2"></div>
+  <div class="step-dot inactive" id="dot3"></div>
+</div>
+
+<!-- ======== STEP 1: PRODUCT ======== -->
+<div id="step1">
+  <div class="section">
+    <div class="section-title">Choisissez votre produit</div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+  <div id="productDesc" class="hidden"></div>
+  <div class="cta-wrap">
+    <button class="cta-btn" id="btnStep1" disabled onclick="goStep(2)">Continuer →</button>
+  </div>
+</div>
+
+<!-- ======== STEP 2: DETAILS ======== -->
+<div id="step2" class="hidden">
+  <div class="section">
+    <button class="back-btn" onclick="goStep(1)">← Retour</button>
+    <div class="section-title" style="margin-top:12px">Paramètres du prêt</div>
+
+    <div class="product-recap" id="productRecap"></div>
+
+    <label class="input-label">Montant du prêt (TND)</label>
+    <input class="number-input" type="number" id="amountInput" placeholder="0" oninput="onAmountChange()" />
+    <div class="hint" id="amountHint"></div>
+
+    <label class="input-label" style="margin-top:18px">Durée de remboursement</label>
+    <div class="duration-row" id="durationRow"></div>
+
+    <div class="toggle-row" onclick="toggleWoman()">
+      <div class="toggle-track" id="toggleTrack">
+        <div class="toggle-thumb"></div>
+      </div>
+      <div>
+        <div class="toggle-label">Cliente femme</div>
+        <div class="toggle-sub">Réduction de 1% sur le taux annuel</div>
+      </div>
+      <div class="woman-badge hidden" id="womanBadge">−1% ♀</div>
+    </div>
+  </div>
+  <div class="cta-wrap">
+    <button class="cta-btn" id="btnStep2" disabled onclick="simulate()">Simuler mon prêt</button>
+  </div>
+</div>
+
+<!-- ======== STEP 3: RESULT ======== -->
+<div id="step3" class="hidden" style="padding-bottom:28px">
+  <div class="result-header">
+    <button class="back-btn" onclick="goStep(2)">← Modifier</button>
+    <div class="result-subtitle" id="resultSubtitle"></div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-big">
+      <div class="result-big-label">MENSUALITÉ</div>
+      <div class="result-big-value" id="resMonthly"></div>
+      <div class="result-big-sub" id="resMonthlyLabel"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="result-row">
+      <span class="result-row-label">Montant emprunté</span>
+      <span class="result-row-value" id="resAmount"></span>
+    </div>
+    <div class="result-row">
+      <span class="result-row-label">Total intérêts</span>
+      <span class="result-row-value" id="resInterest"></span>
+    </div>
+    <div class="result-row" id="resFeeRow">
+      <span class="result-row-label" id="resFeeLabel"></span>
+      <span class="result-row-value" id="resFee"></span>
+    </div>
+    <div class="divider"></div>
+    <div class="result-row result-row-total">
+      <span class="result-row-label">Coût total</span>
+      <span class="result-row-value" id="resTotal"></span>
+    </div>
+    <div class="badge-row" id="resBadges"></div>
+  </div>
+
+  <div class="breakdown">
+    <div class="breakdown-title">Répartition du coût total</div>
+    <div class="bar-track">
+      <div class="bar-capital" id="barCapital"></div>
+      <div class="bar-interest" id="barInterest"></div>
+      <div class="bar-fees" id="barFees"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">↺ Nouvelle simulation</button>
+</div>
+
+<div class="footer">Simulation indicative · Taux susceptibles de variation</div>
+
+<script>
+// ==============================
+// DATA
+// ==============================
+const PRODUCTS = {
+  "مولتي":      { nameAr:"مولتي",    nameFr:"Multi",          minA:1000,  maxA:5000,  durations:[12],           rate:(a)=>a<=1000?0.022:0.021,     regFee:0.01, desc:"Prêt multi-usage à court terme" },
+  "موسم":       { nameAr:"موسم",     nameFr:"Saison",         minA:1000,  maxA:5000,  durations:[12],           rate:(a)=>a<=1000?0.022:0.02,      regFee:0.01, desc:"Prêt saisonnier" },
+  "بداية":      { nameAr:"بداية",    nameFr:"Démarrage",      minA:8000,  maxA:40000, durations:[24,36,48],     rate:(a)=>a<=8000?0.02:a<=20000?0.019:0.017, regFee:0.01, desc:"Prêt de démarrage d'activité" },
+  "مؤسستي":    { nameAr:"مؤسستي",   nameFr:"Mon Entreprise", minA:8000,  maxA:20000, durations:[24,36],        rate:(a)=>a<=8000?0.018:0.019,     regFee:0.01, desc:"Prêt pour mon entreprise" },
+  "مزرعتي":    { nameAr:"مزرعتي",   nameFr:"Ma Ferme",       minA:8000,  maxA:20000, durations:[24,36],        rate:(a)=>a<=8000?0.018:0.017,     regFee:0.01, desc:"Prêt agricole" },
+  "بحار":       { nameAr:"بحار",     nameFr:"Pêche",          minA:1000,  maxA:40000, durations:[12,24,36,48],  rate:(a)=>a<=1000?0.023:a<=5000?0.021:a<=8000?0.018:a<=20000?0.017:0.016, regFee:0.01, desc:"Prêt pour la pêche" },
+  "تعليم":      { nameAr:"تعليم",    nameFr:"Éducation",      minA:1000,  maxA:4000,  durations:[12],           rate:()=>0.023,                    regFee:0.01, desc:"Prêt éducation" },
+  "دارنا":      { nameAr:"دارنا",    nameFr:"Notre Maison",   minA:1000,  maxA:6000,  durations:[12,24],        rate:()=>0.025,                    regFee:0.01, desc:"Prêt habitat" },
+  "Agribusiness":{ nameAr:"Agribusiness", nameFr:"Agribusiness", minA:5000, maxA:40000, durations:[12,24,36,48], rate:(a)=>a<=5000?0.02:a<=8000?0.018:a<=20000?0.017:0.016, regFee:0.01, desc:"Prêt agribusiness" },
+  "رسكلة":      { nameAr:"رسكلة",    nameFr:"Recyclage",      minA:1000,  maxA:40000, durations:[12,24,36,48],  rate:()=>0.015,                    regFee:0, desc:"Prêt recyclage / reconversion — Taux préférentiel" },
+  "Eco-shams":  { nameAr:"Eco-shams",nameFr:"Eco-shams",      minA:5000,  maxA:40000, durations:[12,24,36,48],  rate:()=>0.015,                    regFee:0, desc:"Prêt éco-solaire — Taux préférentiel" },
+};
+
+// ==============================
+// STATE
+// ==============================
+let state = { product: null, amount: "", duration: null, isWoman: false };
+
+// ==============================
+// INIT
+// ==============================
+function init() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  Object.entries(PRODUCTS).forEach(([key, p]) => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.id = 'card_' + key;
+    card.innerHTML = `
+      <div class="product-name-ar">${p.nameAr}</div>
+      <div class="product-name-fr">${p.nameFr}</div>
+      ${p.regFee === 0 ? '<div class="fee-badge">0% frais</div>' : ''}
+    `;
+    card.onclick = () => selectProduct(key);
+    grid.appendChild(card);
+  });
+}
+
+// ==============================
+// PRODUCT SELECTION
+// ==============================
+function selectProduct(key) {
+  state.product = key;
+  state.amount = "";
+  state.duration = null;
+  document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card_' + key).classList.add('selected');
+
+  const p = PRODUCTS[key];
+  const desc = document.getElementById('productDesc');
+  desc.className = 'desc-box';
+  desc.innerHTML = '✦ ' + p.desc;
+
+  document.getElementById('btnStep1').disabled = false;
+}
+
+// ==============================
+// STEP NAVIGATION
+// ==============================
+function goStep(n) {
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step' + n).classList.remove('hidden');
+
+  // Stepper dots
+  [1,2,3].forEach(i => {
+    const dot = document.getElementById('dot' + i);
+    dot.className = 'step-dot ' + (i === n ? 'active' : i < n ? 'done' : 'inactive');
+  });
+
+  if (n === 2) buildStep2();
+}
+
+function buildStep2() {
+  const p = PRODUCTS[state.product];
+
+  // Recap
+  const minRate = (p.rate(p.minA) * 12 * 100).toFixed(1);
+  const maxRate = (p.rate(p.maxA) * 12 * 100).toFixed(1);
+  document.getElementById('productRecap').innerHTML = `
+    <div>
+      <div class="recap-name-ar">${p.nameAr}</div>
+      <div class="recap-name-fr">${p.nameFr}</div>
+    </div>
+    <div>
+      <div class="recap-rate">${minRate}% – ${maxRate}% / an</div>
+      <div class="recap-rate-sub">Taux annuel</div>
+    </div>
+  `;
+
+  // Amount input
+  const inp = document.getElementById('amountInput');
+  inp.value = state.amount;
+  inp.min = p.minA;
+  inp.max = p.maxA;
+  inp.placeholder = p.minA + ' – ' + p.maxA;
+  document.getElementById('amountHint').textContent = 'Entre ' + p.minA.toLocaleString('fr-TN') + ' et ' + p.maxA.toLocaleString('fr-TN') + ' TND';
+
+  // Durations
+  const row = document.getElementById('durationRow');
+  row.innerHTML = '';
+  p.durations.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'duration-btn' + (state.duration === d ? ' selected' : '');
+    btn.textContent = d + ' mois';
+    btn.onclick = () => selectDuration(d);
+    row.appendChild(btn);
+  });
+
+  // Woman toggle
+  const track = document.getElementById('toggleTrack');
+  track.className = 'toggle-track' + (state.isWoman ? ' on' : '');
+  document.getElementById('womanBadge').classList.toggle('hidden', !state.isWoman);
+
+  checkStep2();
+}
+
+// ==============================
+// STEP 2 INTERACTIONS
+// ==============================
+function onAmountChange() {
+  state.amount = document.getElementById('amountInput').value;
+  checkStep2();
+}
+
+function selectDuration(d) {
+  state.duration = d;
+  document.querySelectorAll('.duration-btn').forEach(b => {
+    b.classList.toggle('selected', parseInt(b.textContent) === d);
+  });
+  checkStep2();
+}
+
+function toggleWoman() {
+  state.isWoman = !state.isWoman;
+  const track = document.getElementById('toggleTrack');
+  track.className = 'toggle-track' + (state.isWoman ? ' on' : '');
+  document.getElementById('womanBadge').classList.toggle('hidden', !state.isWoman);
+  checkStep2();
+}
+
+function checkStep2() {
+  const p = PRODUCTS[state.product];
+  const amt = parseFloat(state.amount);
+  const valid = state.product && !isNaN(amt) && amt >= p.minA && amt <= p.maxA && state.duration !== null;
+  document.getElementById('btnStep2').disabled = !valid;
+}
+
+// ==============================
+// SIMULATION
+// ==============================
+function formatTND(n) {
+  return n.toLocaleString('fr-TN', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' TND';
+}
+
+function simulate() {
+  const p = PRODUCTS[state.product];
+  const amt = parseFloat(state.amount);
+  const d = state.duration;
+
+  let r = p.rate(amt, d);
+  if (state.isWoman) r = Math.max(0, r - 0.01/12);
+
+  const n = d;
+  let monthly;
+  if (r === 0) { monthly = amt / n; }
+  else { monthly = (amt * r * Math.pow(1+r, n)) / (Math.pow(1+r, n) - 1); }
+
+  const totalPaid   = monthly * n;
+  const totalInt    = totalPaid - amt;
+  const regFeeAmt   = amt * p.regFee;
+  const totalCost   = totalPaid + regFeeAmt;
+  const annualRate  = r * 12;
+
+  // Populate step 3
+  document.getElementById('resultSubtitle').textContent = p.nameFr + ' · ' + amt.toLocaleString('fr-TN') + ' TND · ' + d + ' mois';
+  document.getElementById('resMonthly').textContent = formatTND(monthly);
+  document.getElementById('resMonthlyLabel').textContent = 'par mois pendant ' + d + ' mois';
+  document.getElementById('resAmount').textContent   = formatTND(amt);
+  document.getElementById('resInterest').textContent = formatTND(totalInt);
+  document.getElementById('resFeeLabel').textContent = 'Frais d\'inscription (' + (p.regFee*100).toFixed(0) + '%)';
+  document.getElementById('resFee').textContent      = formatTND(regFeeAmt);
+  document.getElementById('resTotal').textContent    = formatTND(totalCost);
+
+  // Badges
+  let badges = `
+    <div class="badge">Taux mensuel : ${(r*100).toFixed(2)}%</div>
+    <div class="badge">TAEG : ${(annualRate*100).toFixed(1)}%</div>
+  `;
+  if (state.isWoman) badges += `<div class="badge badge-yellow">♀ Réduction femme −1%</div>`;
+  document.getElementById('resBadges').innerHTML = badges;
+
+  // Bar chart
+  const capPct   = (amt / totalCost * 100).toFixed(1);
+  const intPct   = (totalInt / totalCost * 100).toFixed(1);
+  const feePct   = (regFeeAmt / totalCost * 100).toFixed(1);
+  document.getElementById('barCapital').style.width  = capPct + '%';
+  document.getElementById('barInterest').style.width = intPct + '%';
+  document.getElementById('barFees').style.width     = feePct + '%';
+
+  let legend = `
+    <div class="legend-item"><div class="legend-dot" style="background:#F0186A"></div><span>Capital (${Math.round(capPct)}%)</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F5B800"></div><span>Intérêts (${Math.round(intPct)}%)</span></div>
+  `;
+  if (regFeeAmt > 0) legend += `<div class="legend-item"><div class="legend-dot" style="background:#DDD"></div><span>Frais (${Math.round(feePct)}%)</span></div>`;
+  document.getElementById('legend').innerHTML = legend;
+
+  goStep(3);
+}
+
+// ==============================
+// RESET
+// ==============================
+function resetAll() {
+  state = { product: null, amount: "", duration: null, isWoman: false };
+  document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('productDesc').className = 'hidden';
+  document.getElementById('btnStep1').disabled = true;
+  document.getElementById('amountInput').value = '';
+  goStep(1);
+}
+
+// ==============================
+// START
+// ==============================
+init();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(r => console.log("SW registered"))
+      .catch(e => console.log("SW error", e));
+  });
+}
+</script>
+</body>
+</html>
